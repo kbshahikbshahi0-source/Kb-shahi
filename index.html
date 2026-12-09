@@ -74,7 +74,23 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
 </section>
 <footer>KB Shahi · Kanji learning practice</footer>
 </main>
-<script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDGIpe4SxiGWhbdvQbat8gVtkEeI6Gq2Ek",
+  authDomain: "khanji-by-kb-shahi-thakuri.firebaseapp.com",
+  projectId: "khanji-by-kb-shahi-thakuri",
+  storageBucket: "khanji-by-kb-shahi-thakuri.firebasestorage.app",
+  messagingSenderId: "963497049143",
+  appId: "1:963497049143:web:b3dfbaad24a952e17793b2"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
 const N5 = {
 "一":["いち",["one"],"एक"],"二":["に",["two"],"दुई"],"三":["さん",["three"],"तीन"],"四":["よん",["four"],"चार"],"五":["ご",["five"],"पाँच"],"六":["ろく",["six"],"छ"],"七":["なな",["seven"],"सात"],"八":["はち",["eight"],"आठ"],"九":["きゅう",["nine"],"नौ"],"十":["じゅう",["ten"],"दस"],"百":["ひゃく",["hundred"],"सय"],"千":["せん",["thousand"],"हजार"],"万":["まん",["ten thousand"],"दश हजार"],"円":["えん",["yen"],"येन"],
 "日":["ひ",["day","sun"],"दिन / घाम"],"月":["つき",["moon","month"],"चन्द्रमा / महिना"],"火":["ひ",["fire"],"आगो"],"水":["みず",["water"],"पानी"],"木":["き",["tree","wood"],"रूख / काठ"],"金":["かね",["money","gold","metal"],"पैसा / सुन"],"土":["つち",["soil","earth","ground"],"माटो"],"年":["とし",["year"],"वर्ष"],"時":["とき",["time","hour"],"समय"],"分":["ふん",["minute","part"],"मिनेट / भाग"],"半":["はん",["half"],"आधा"],"午":["ご",["noon"],"मध्याह्न"],"前":["まえ",["before","front"],"अगाडि / पहिले"],"後":["あと",["after","behind"],"पछि / पछाडि"],"毎":["まい",["every"],"हरेक"],"週":["しゅう",["week"],"हप्ता"],
@@ -88,49 +104,124 @@ const N5 = {
 const N4 = {
 "同":["おなじ",["same","equal"],"समान / एउटै"],"事":["こと",["thing","matter"],"कुरा / घटना"],"自":["じ",["self"],"आफैँ"],"発":["はつ",["departure","start"],"प्रस्थान / सुरु"],"者":["もの",["person"],"व्यक्ति"],"地":["ち",["ground","place"],"जमिन / स्थान"],"業":["ぎょう",["business","work"],"व्यवसाय / काम"],"方":["かた",["person","way"],"व्यक्ति / तरिका"],"場":["ば",["place"],"ठाउँ"],"員":["いん",["member","employee"],"सदस्य / कर्मचारी"],"問":["もん",["question"],"प्रश्न"],"代":["だい",["generation","substitute"],"पुस्ता / सट्टा"],"明":["あかるい",["bright","clear"],"उज्यालो"],"動":["うごく",["move"],"चल्नु"],"京":["きょう",["capital"],"राजधानी"],"通":["とおる",["pass","go through"],"पार हुनु"],"言":["いう",["say","speak"],"भन्नु"],"理":["り",["reason","logic"],"कारण / तर्क"],"体":["からだ",["body"],"शरीर"],"主":["ぬし",["owner","main"],"मालिक / मुख्य"],"題":["だい",["topic","subject"],"विषय"],"意":["い",["meaning","thought"],"अर्थ / विचार"],"不":["ふ",["not","un"],"नकारात्मक"],"作":["つくる",["make","create"],"बनाउनु"],"用":["よう",["use","purpose"],"प्रयोग / उद्देश्य"],"度":["ど",["degree","time"],"डिग्री / पटक"],"強":["つよい",["strong"],"बलियो"],"公":["こう",["public"],"सार्वजनिक"],"持":["もつ",["hold","have"],"समात्नु / राख्नु"],"野":["の",["field","plain"],"मैदान"],"以":["い",["since","from"],"देखि"],"思":["おもう",["think"],"सोच्नु"],"家":["いえ",["house","home"],"घर"],"世":["よ",["world","generation"],"संसार / पुस्ता"],"正":["ただしい",["correct","right"],"सही"],"院":["いん",["institution"],"संस्था"],"心":["こころ",["heart","mind"],"मन"],"界":["かい",["world","boundary"],"संसार / सीमा"],"教":["おしえる",["teach"],"सिकाउनु"],"文":["ぶん",["sentence","writing"],"वाक्य / लेख"],"元":["もと",["origin","original"],"मूल"],"重":["おもい",["heavy"],"भारी"],"考":["かんがえる",["think","consider"],"विचार गर्नु"],"画":["が",["picture","drawing"],"चित्र"],"海":["うみ",["sea","ocean"],"समुद्र"],"売":["うる",["sell"],"बेच्नु"],"知":["しる",["know"],"जान्नु"],"集":["あつまる",["gather","collect"],"जम्मा हुनु"],"別":["べつ",["different","separate"],"अलग"],"物":["もの",["thing","object"],"वस्तु"],"使":["つかう",["use"],"प्रयोग गर्नु"],"品":["しな",["goods","article"],"सामान"],"計":["はかる",["measure"],"नाप्नु"],"死":["しぬ",["die"],"मर्नु"],"特":["とく",["special"],"विशेष"],"始":["はじめる",["begin","start"],"सुरु गर्नु"],"朝":["あさ",["morning"],"बिहान"],"運":["はこぶ",["carry","transport"],"बोक्नु / ओसार्नु"],"終":["おわる",["finish","end"],"समाप्त हुनु"],"台":["だい",["stand","counter"],"स्ट्यान्ड / गन्ने एकाइ"],"広":["ひろい",["wide","spacious"],"फराकिलो"],"住":["すむ",["live","reside"],"बस्नु"],"無":["ない",["nothing","without"],"नभएको"],"真":["ま",["true","real"],"साँचो"],"有":["ある",["exist","have"],"हुनु"],"町":["まち",["town"],"सहर / बजार"],"料":["りょう",["fee","material"],"शुल्क / सामग्री"],"工":["こう",["construction","craft"],"निर्माण / सीप"],"建":["たてる",["build"],"निर्माण गर्नु"],"急":["いそぐ",["hurry"],"हतार गर्नु"],"止":["とまる",["stop"],"रोकिनु"],"送":["おくる",["send"],"पठाउनु"],"切":["きる",["cut"],"काट्नु"],"転":["ころぶ",["fall","turn"],"लड्नु / घुम्नु"],"研":["けん",["research","polish"],"अनुसन्धान"],"究":["きゅう",["research","study"],"अनुसन्धान"],"楽":["たのしい",["fun","enjoyable"],"रमाइलो"],"起":["おきる",["wake up","get up"],"उठ्नु"],"着":["きる",["wear","arrive"],"लगाउनु / आइपुग्नु"],"病":["びょう",["illness","disease"],"रोग"],"質":["しつ",["quality","nature"],"गुणस्तर"],"待":["まつ",["wait"],"पर्खनु"],"試":["ためす",["try","test"],"परीक्षण गर्नु"],"族":["ぞく",["family","tribe"],"परिवार / समूह"]
 };
-let level="N5", questions=[], index=0, right=0, wrong=0, skipped=0, started=0, name="Learner", waiting=false;
-const $=id=>document.getElementById(id);
-document.querySelectorAll(".choice").forEach(b=>b.addEventListener("click",()=>{
- document.querySelectorAll(".choice").forEach(x=>x.classList.remove("active"));b.classList.add("active");level=b.dataset.level;
+
+let level = "N5", questions = [], index = 0, right = 0, wrong = 0, skipped = 0, started = 0, name = "Learner", waiting = false;
+const $ = id => document.getElementById(id);
+
+document.querySelectorAll(".choice").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".choice").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  level = b.dataset.level;
 }));
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function start(){
- name=$("student").value.trim()||"Learner";
- let db=level==="N5"?N5:level==="N4"?N4:{...N5,...N4};
- questions=shuffle(Object.entries(db));index=right=wrong=skipped=0;started=Date.now();waiting=false;
- $("home").classList.add("hidden");$("result").classList.add("hidden");$("quiz").classList.remove("hidden");$("levelLabel").textContent=level==="ALL"?"N5 + N4":level;
- showQuestion();
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
 }
-function showQuestion(){
- if(index>=questions.length){finish();return;}
- waiting=false;const [k]=questions[index];$("kanji").textContent=k;$("counter").textContent=`${index+1} / ${questions.length}`;
- $("bar").style.width=`${index/questions.length*100}%`;$("answer").value="";$("answer").disabled=false;$("answer").focus();
- $("feedback").classList.add("hidden");$("continue").classList.add("hidden");$("answer").placeholder="English meaning...";
+
+function start() {
+  name = $("student").value.trim() || "Anonymous";
+  const dbMap = level === "N5" ? N5 : level === "N4" ? N4 : { ...N5, ...N4 };
+  questions = shuffle(Object.entries(dbMap));
+  index = right = wrong = skipped = 0;
+  started = Date.now();
+  waiting = false;
+  $("home").classList.add("hidden");
+  $("result").classList.add("hidden");
+  $("quiz").classList.remove("hidden");
+  $("levelLabel").textContent = level === "ALL" ? "N5 + N4" : level;
+  showQuestion();
 }
-function submitAnswer(){
- if(waiting||index>=questions.length)return;
- const [k,[reading,meanings,nepali]]=questions[index];const ans=$("answer").value.trim().toLowerCase();
- if(!ans)return;
- if(["end","exit"].includes(ans)){finish();return;}
- if(ans==="next"){skipped++;showFeedback("छोडियो।",reading,meanings,nepali,false);return;}
- if(meanings.includes(ans)){right++;showFeedback("सही उत्तर!",reading,meanings,nepali,true);}
- else{wrong++;showFeedback("गलत उत्तर।",reading,meanings,nepali,false);}
+
+function showQuestion() {
+  if (index >= questions.length) { finish(); return; }
+  waiting = false;
+  const [k] = questions[index];
+  $("kanji").textContent = k;
+  $("counter").textContent = `${index + 1} / ${questions.length}`;
+  $("bar").style.width = `${(index / questions.length) * 100}%`;
+  $("answer").value = "";
+  $("answer").disabled = false;
+  $("answer").focus();
+  $("feedback").classList.add("hidden");
+  $("continue").classList.add("hidden");
+  $("answer").placeholder = "English meaning...";
 }
-function showFeedback(label,reading,meanings,nepali,ok){
- waiting=true;$("answer").disabled=true;$("feedback").className="feedback "+(ok?"correct":"wrong");
- $("feedback").innerHTML=`<b>${label}</b><br>Hiragana: ${reading}<br>English: ${meanings.join(", ")}<br>नेपाली अर्थ: ${nepali}`;
- $("continue").classList.remove("hidden");$("continue").focus();
+
+function submitAnswer() {
+  if (waiting || index >= questions.length) return;
+  const [, [reading, meanings, nepali]] = questions[index];
+  const ans = $("answer").value.trim().toLowerCase();
+  if (!ans) return;
+  if (["end", "exit"].includes(ans)) { finish(); return; }
+  if (ans === "next") { skipped++; showFeedback("छोडियो।", reading, meanings, nepali, false); return; }
+  if (meanings.includes(ans)) { right++; showFeedback("सही उत्तर!", reading, meanings, nepali, true); }
+  else { wrong++; showFeedback("गलत उत्तर।", reading, meanings, nepali, false); }
 }
-function next(){index++;showQuestion();}
-function finish(){
- $("quiz").classList.add("hidden");$("result").classList.remove("hidden");
- const attempted=right+wrong,pct=attempted?right/attempted*100:0,secs=Math.floor((Date.now()-started)/1000);
- $("greeting").textContent=`${name} · ${level==="ALL"?"N5 + N4":level} परीक्षा`;
- $("total").textContent=questions.length;$("right").textContent=right;$("wrong").textContent=wrong;$("skipped").textContent=skipped+Math.max(0,questions.length-right-wrong-skipped-(index<questions.length?questions.length-index:0));
- $("percent").textContent=pct.toFixed(1)+"%";$("duration").textContent=`${Math.floor(secs/60)}m ${secs%60}s`;
- $("grade").textContent=pct>=90?"Excellent!":pct>=75?"Very Good!":pct>=50?"Good! Keep Practicing!":"Keep Practicing!";
+
+function showFeedback(label, reading, meanings, nepali, ok) {
+  waiting = true;
+  $("answer").disabled = true;
+  $("feedback").className = "feedback " + (ok ? "correct" : "wrong");
+  $("feedback").innerHTML = `<b>${label}</b><br>Hiragana: ${reading}<br>English: ${meanings.join(", ")}<br>नेपाली अर्थ: ${nepali}`;
+  $("continue").classList.remove("hidden");
+  $("continue").focus();
 }
-$("start").addEventListener("click",start);$("skip").addEventListener("click",()=>{if(!waiting){skipped++;next();}});$("end").addEventListener("click",finish);$("continue").addEventListener("click",next);$("again").addEventListener("click",()=>{$("result").classList.add("hidden");$("home").classList.remove("hidden");});
-$("answer").addEventListener("keydown",e=>{if(e.key==="Enter"){if(waiting)next();else submitAnswer();}});
+
+function next() { index++; showQuestion(); }
+
+async function finish() {
+  $("quiz").classList.add("hidden");
+  $("result").classList.remove("hidden");
+
+  const attempted = right + wrong;
+  const pct = attempted ? (right / attempted) * 100 : 0;
+  const secs = Math.floor((Date.now() - started) / 1000);
+  const userName = $("student").value.trim() || name || "Anonymous";
+  const examLevel = level === "ALL" ? "N5 + N4" : level;
+  const totalSkipped = skipped + Math.max(0, questions.length - right - wrong - skipped - (index < questions.length ? questions.length - index : 0));
+
+  $("greeting").textContent = `${userName} · ${examLevel} परीक्षा`;
+  $("total").textContent = questions.length;
+  $("right").textContent = right;
+  $("wrong").textContent = wrong;
+  $("skipped").textContent = totalSkipped;
+  $("percent").textContent = pct.toFixed(1) + "%";
+  $("duration").textContent = `${Math.floor(secs / 60)}m ${secs % 60}s`;
+  $("grade").textContent = pct >= 90 ? "Excellent!" : pct >= 75 ? "Very Good!" : pct >= 50 ? "Good! Keep Practicing!" : "Keep Practicing!";
+
+  try {
+    await addDoc(collection(db, "quiz_results"), {
+      name: userName,
+      level: examLevel,
+      totalQuestions: questions.length,
+      right: right,
+      wrong: wrong,
+      skipped: totalSkipped,
+      percentage: Number(pct.toFixed(1)),
+      durationSeconds: secs,
+      timestamp: serverTimestamp()
+    });
+    console.log("Result saved successfully");
+  } catch (error) {
+    console.error("Error saving result:", error);
+    alert("डेटा सेभ गर्न सकिएन: " + error.message);
+  }
+}
+
+window.finish = finish;
+
+$("start").addEventListener("click", start);
+$("skip").addEventListener("click", () => { if (!waiting) { skipped++; next(); } });
+$("end").addEventListener("click", finish);
+$("continue").addEventListener("click", next);
+$("again").addEventListener("click", () => { $("result").classList.add("hidden"); $("home").classList.remove("hidden"); });
+$("answer").addEventListener("keydown", e => {
+  if (e.key === "Enter") { if (waiting) next(); else submitAnswer(); }
+});
 </script>
-</body></html>
+</body>
+</html>
