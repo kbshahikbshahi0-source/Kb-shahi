@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173b67">
+<title>KB Shahi – JLPT Kanji Quiz</title>
+<style>
+:root{--navy:#173b67;--blue:#2563eb;--bg:#f3f6fb;--ink:#172033;--muted:#64748b;--line:#dbe3ef;--green:#16834a;--red:#c0392b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+header{background:linear-gradient(135deg,#173b67,#2563eb);color:white;padding:25px 16px;text-align:center}
+header h1{margin:0;font-size:25px}header p{margin:7px 0 0;color:#e3edff}
+main{max-width:720px;margin:22px auto;padding:0 14px 35px}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 5px 18px #173b670d}
+h2{font-size:19px;margin:0 0 14px}.muted{color:var(--muted);font-size:14px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+button{border:0;border-radius:12px;padding:13px 15px;font-size:16px;font-weight:650;cursor:pointer}
+.choice{background:#eaf1ff;color:#17417c;border:1px solid #cbdcff}.choice.active{background:var(--navy);color:white}
+.primary{background:var(--blue);color:white;width:100%;margin-top:10px}.secondary{background:#edf1f7;color:#24334b}
+input{width:100%;padding:14px;border:1px solid #cbd5e1;border-radius:11px;font-size:17px;margin:8px 0}
+.hidden{display:none!important}.topline{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:14px}
+.progress{height:8px;background:#e8edf5;border-radius:20px;overflow:hidden;margin:12px 0 22px}.bar{height:100%;background:#2563eb;width:0}
+.kanji{font-size:82px;text-align:center;font-weight:700;margin:18px 0 8px}.question{text-align:center;color:var(--muted);margin-bottom:12px}
+.feedback{border-radius:12px;padding:13px;margin-top:14px;line-height:1.7}.correct{background:#e8f7ee;color:#11643a}.wrong{background:#fff0ed;color:#9b2c22}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}.stat{background:#f2f6fc;border-radius:12px;padding:13px;text-align:center}.stat b{display:block;font-size:23px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+@media(max-width:430px){.choices{grid-template-columns:1fr}.kanji{font-size:72px}header h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header><h1>JLPT Kanji Quiz</h1><p>Created by KB Shahi Thakuri · N5 / N4 Practice</p></header>
+<main>
+<section id="home" class="panel">
+<h2>परीक्षा छान्नुहोस्</h2>
+<p class="muted">कान्जी हेरेर त्यसको English meaning लेख्नुहोस्। यो अभ्यासका लागि तयार गरिएको सूची हो; JLPT को आधिकारिक पूर्ण सूची होइन।</p>
+<div class="choices">
+<button class="choice active" data-level="N5">N5</button>
+<button class="choice" data-level="N4">N4</button>
+<button class="choice" data-level="ALL">N5 + N4</button>
+</div>
+<label for="student">तपाईंको नाम</label>
+<input id="student" placeholder="नाम लेख्नुहोस्" maxlength="40">
+<button class="primary" id="start">परीक्षा सुरु गर्नुहोस्</button>
+<p class="muted">उत्तर लेखेपछि Enter थिच्न सक्नुहुन्छ। next = प्रश्न छोड्ने, end = परीक्षा समाप्त गर्ने।</p>
+</section>
+
+<section id="quiz" class="panel hidden">
+<div class="topline"><span id="levelLabel">N5</span><span id="counter">1 / 1</span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="kanji" id="kanji">一</div>
+<div class="question">यस कान्जीको English meaning लेख्नुहोस्</div>
+<input id="answer" autocomplete="off" placeholder="English meaning..." aria-label="English meaning">
+<div class="actions">
+<button class="secondary" id="skip">Skip / next</button>
+<button class="secondary" id="end">End exam</button>
+</div>
+<div id="feedback" class="feedback hidden"></div>
+<button class="primary hidden" id="continue">अर्को प्रश्न</button>
+</section>
+
+<section id="result" class="panel hidden">
+<h2>Final Exam Report</h2>
+<p id="greeting"></p>
+<div class="stats">
+<div class="stat">कुल प्रश्न<b id="total">0</b></div>
+<div class="stat">सही उत्तर<b id="right">0</b></div>
+<div class="stat">गलत उत्तर<b id="wrong">0</b></div>
+<div class="stat">छोडिएका<b id="skipped">0</b></div>
+<div class="stat">प्रतिशत<b id="percent">0%</b></div>
+<div class="stat">समय<b id="duration">0</b></div>
+</div>
+<p id="grade" style="font-weight:700;text-align:center"></p>
+<button class="primary" id="again">फेरि परीक्षा दिनुहोस्</button>
+</section>
+<footer>KB Shahi · Kanji learning practice</footer>
+</main>
+<script>
+const N5 = {
+"一":["いち",["one"],"एक"],"二":["に",["two"],"दुई"],"三":["さん",["three"],"तीन"],"四":["よん",["four"],"चार"],"五":["ご",["five"],"पाँच"],"六":["ろく",["six"],"छ"],"七":["なな",["seven"],"सात"],"八":["はち",["eight"],"आठ"],"九":["きゅう",["nine"],"नौ"],"十":["じゅう",["ten"],"दस"],"百":["ひゃく",["hundred"],"सय"],"千":["せん",["thousand"],"हजार"],"万":["まん",["ten thousand"],"दश हजार"],"円":["えん",["yen"],"येन"],
+"日":["ひ",["day","sun"],"दिन / घाम"],"月":["つき",["moon","month"],"चन्द्रमा / महिना"],"火":["ひ",["fire"],"आगो"],"水":["みず",["water"],"पानी"],"木":["き",["tree","wood"],"रूख / काठ"],"金":["かね",["money","gold","metal"],"पैसा / सुन"],"土":["つち",["soil","earth","ground"],"माटो"],"年":["とし",["year"],"वर्ष"],"時":["とき",["time","hour"],"समय"],"分":["ふん",["minute","part"],"मिनेट / भाग"],"半":["はん",["half"],"आधा"],"午":["ご",["noon"],"मध्याह्न"],"前":["まえ",["before","front"],"अगाडि / पहिले"],"後":["あと",["after","behind"],"पछि / पछाडि"],"毎":["まい",["every"],"हरेक"],"週":["しゅう",["week"],"हप्ता"],
+"人":["ひと",["person","human"],"मानिस"],"男":["おとこ",["man","male"],"पुरुष"],"女":["おんな",["woman","female"],"महिला"],"子":["こ",["child"],"बच्चा"],"父":["ちち",["father"],"बुबा"],"母":["はは",["mother"],"आमा"],"友":["とも",["friend"],"साथी"],"先":["さき",["previous","ahead","before"],"पहिले / अगाडि"],"生":["せい",["life","birth"],"जीवन / जन्म"],"名":["な",["name"],"नाम"],"私":["わたし",["i","me"],"म"],"学":["がく",["study","learning"],"अध्ययन"],
+"山":["やま",["mountain"],"पहाड"],"川":["かわ",["river"],"नदी"],"田":["た",["rice field"],"धानखेत"],"天":["てん",["heaven","sky"],"आकाश"],"気":["き",["energy","spirit"],"ऊर्जा / मन"],"雨":["あめ",["rain"],"वर्षा"],"電":["でん",["electricity"],"बिजुली"],"空":["そら",["sky"],"आकाश"],"花":["はな",["flower"],"फूल"],"国":["くに",["country"],"देश"],"道":["みち",["road","way"],"बाटो"],"店":["みせ",["shop","store"],"पसल"],
+"上":["うえ",["up","above","top"],"माथि"],"下":["した",["down","below","under"],"तल"],"中":["なか",["inside","middle"],"भित्र / बीच"],"外":["そと",["outside"],"बाहिर"],"左":["ひだり",["left"],"बायाँ"],"右":["みぎ",["right"],"दायाँ"],"東":["ひがし",["east"],"पूर्व"],"西":["にし",["west"],"पश्चिम"],"南":["みなみ",["south"],"दक्षिण"],"北":["きた",["north"],"उत्तर"],"間":["あいだ",["between","interval"],"बीचमा"],"近":["ちかい",["near","close"],"नजिक"],
+"大":["おおきい",["big","large"],"ठूलो"],"小":["ちいさい",["small","little"],"सानो"],"高":["たかい",["high","tall","expensive"],"अग्लो / महँगो"],"安":["やすい",["cheap","safe"],"सस्तो / सुरक्षित"],"新":["あたらしい",["new"],"नयाँ"],"古":["ふるい",["old"],"पुरानो"],"長":["ながい",["long"],"लामो"],"多":["おおい",["many","much"],"धेरै"],"少":["すくない",["few","little"],"थोरै"],"本":["ほん",["book","origin"],"किताब / मूल"],"車":["くるま",["car","vehicle"],"गाडी"],"駅":["えき",["station"],"रेल स्टेसन"],"社":["しゃ",["company"],"कम्पनी"],"語":["ご",["language","word"],"भाषा"],
+"行":["いく",["go"],"जानु"],"来":["くる",["come"],"आउनु"],"帰":["かえる",["return","go home"],"फर्कनु"],"見":["みる",["see","look","watch"],"हेर्नु"],"聞":["きく",["listen","hear","ask"],"सुन्नु / सोध्नु"],"読":["よむ",["read"],"पढ्नु"],"書":["かく",["write"],"लेख्नु"],"食":["たべる",["eat"],"खानु"],"飲":["のむ",["drink"],"पिउनु"],"買":["かう",["buy"],"किन्नु"],"話":["はなす",["speak","talk"],"बोल्नु"],"休":["やすむ",["rest","holiday"],"आराम गर्नु"],"入":["はいる",["enter"],"भित्र पस्नु"],"出":["でる",["exit","leave"],"बाहिर निस्कनु"],"会":["あう",["meet"],"भेट्नु"],"立":["たつ",["stand"],"उभिनु"],
+"目":["め",["eye"],"आँखा"],"耳":["みみ",["ear"],"कान"],"口":["くち",["mouth"],"मुख"],"手":["て",["hand"],"हात"],"足":["あし",["foot","leg"],"खुट्टा"],"力":["ちから",["power","strength"],"शक्ति"],"音":["おと",["sound","noise"],"आवाज"],"白":["しろい",["white"],"सेतो"],"黒":["くろい",["black"],"कालो"],"赤":["あかい",["red"],"रातो"],"青":["あおい",["blue"],"नीलो"],"今":["いま",["now"],"अहिले"],"何":["なに",["what"],"के"]
+};
+const N4 = {
+"同":["おなじ",["same","equal"],"समान / एउटै"],"事":["こと",["thing","matter"],"कुरा / घटना"],"自":["じ",["self"],"आफैँ"],"発":["はつ",["departure","start"],"प्रस्थान / सुरु"],"者":["もの",["person"],"व्यक्ति"],"地":["ち",["ground","place"],"जमिन / स्थान"],"業":["ぎょう",["business","work"],"व्यवसाय / काम"],"方":["かた",["person","way"],"व्यक्ति / तरिका"],"場":["ば",["place"],"ठाउँ"],"員":["いん",["member","employee"],"सदस्य / कर्मचारी"],"問":["もん",["question"],"प्रश्न"],"代":["だい",["generation","substitute"],"पुस्ता / सट्टा"],"明":["あかるい",["bright","clear"],"उज्यालो"],"動":["うごく",["move"],"चल्नु"],"京":["きょう",["capital"],"राजधानी"],"通":["とおる",["pass","go through"],"पार हुनु"],"言":["いう",["say","speak"],"भन्नु"],"理":["り",["reason","logic"],"कारण / तर्क"],"体":["からだ",["body"],"शरीर"],"主":["ぬし",["owner","main"],"मालिक / मुख्य"],"題":["だい",["topic","subject"],"विषय"],"意":["い",["meaning","thought"],"अर्थ / विचार"],"不":["ふ",["not","un"],"नकारात्मक"],"作":["つくる",["make","create"],"बनाउनु"],"用":["よう",["use","purpose"],"प्रयोग / उद्देश्य"],"度":["ど",["degree","time"],"डिग्री / पटक"],"強":["つよい",["strong"],"बलियो"],"公":["こう",["public"],"सार्वजनिक"],"持":["もつ",["hold","have"],"समात्नु / राख्नु"],"野":["の",["field","plain"],"मैदान"],"以":["い",["since","from"],"देखि"],"思":["おもう",["think"],"सोच्नु"],"家":["いえ",["house","home"],"घर"],"世":["よ",["world","generation"],"संसार / पुस्ता"],"正":["ただしい",["correct","right"],"सही"],"院":["いん",["institution"],"संस्था"],"心":["こころ",["heart","mind"],"मन"],"界":["かい",["world","boundary"],"संसार / सीमा"],"教":["おしえる",["teach"],"सिकाउनु"],"文":["ぶん",["sentence","writing"],"वाक्य / लेख"],"元":["もと",["origin","original"],"मूल"],"重":["おもい",["heavy"],"भारी"],"考":["かんがえる",["think","consider"],"विचार गर्नु"],"画":["が",["picture","drawing"],"चित्र"],"海":["うみ",["sea","ocean"],"समुद्र"],"売":["うる",["sell"],"बेच्नु"],"知":["しる",["know"],"जान्नु"],"集":["あつまる",["gather","collect"],"जम्मा हुनु"],"別":["べつ",["different","separate"],"अलग"],"物":["もの",["thing","object"],"वस्तु"],"使":["つかう",["use"],"प्रयोग गर्नु"],"品":["しな",["goods","article"],"सामान"],"計":["はかる",["measure"],"नाप्नु"],"死":["しぬ",["die"],"मर्नु"],"特":["とく",["special"],"विशेष"],"始":["はじめる",["begin","start"],"सुरु गर्नु"],"朝":["あさ",["morning"],"बिहान"],"運":["はこぶ",["carry","transport"],"बोक्नु / ओसार्नु"],"終":["おわる",["finish","end"],"समाप्त हुनु"],"台":["だい",["stand","counter"],"स्ट्यान्ड / गन्ने एकाइ"],"広":["ひろい",["wide","spacious"],"फराकिलो"],"住":["すむ",["live","reside"],"बस्नु"],"無":["ない",["nothing","without"],"नभएको"],"真":["ま",["true","real"],"साँचो"],"有":["ある",["exist","have"],"हुनु"],"町":["まち",["town"],"सहर / बजार"],"料":["りょう",["fee","material"],"शुल्क / सामग्री"],"工":["こう",["construction","craft"],"निर्माण / सीप"],"建":["たてる",["build"],"निर्माण गर्नु"],"急":["いそぐ",["hurry"],"हतार गर्नु"],"止":["とまる",["stop"],"रोकिनु"],"送":["おくる",["send"],"पठाउनु"],"切":["きる",["cut"],"काट्नु"],"転":["ころぶ",["fall","turn"],"लड्नु / घुम्नु"],"研":["けん",["research","polish"],"अनुसन्धान"],"究":["きゅう",["research","study"],"अनुसन्धान"],"楽":["たのしい",["fun","enjoyable"],"रमाइलो"],"起":["おきる",["wake up","get up"],"उठ्नु"],"着":["きる",["wear","arrive"],"लगाउनु / आइपुग्नु"],"病":["びょう",["illness","disease"],"रोग"],"質":["しつ",["quality","nature"],"गुणस्तर"],"待":["まつ",["wait"],"पर्खनु"],"試":["ためす",["try","test"],"परीक्षण गर्नु"],"族":["ぞく",["family","tribe"],"परिवार / समूह"]
+};
+let level="N5", questions=[], index=0, right=0, wrong=0, skipped=0, started=0, name="Learner", waiting=false;
+const $=id=>document.getElementById(id);
+document.querySelectorAll(".choice").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll(".choice").forEach(x=>x.classList.remove("active"));b.classList.add("active");level=b.dataset.level;
+}));
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function start(){
+ name=$("student").value.trim()||"Learner";
+ let db=level==="N5"?N5:level==="N4"?N4:{...N5,...N4};
+ questions=shuffle(Object.entries(db));index=right=wrong=skipped=0;started=Date.now();waiting=false;
+ $("home").classList.add("hidden");$("result").classList.add("hidden");$("quiz").classList.remove("hidden");$("levelLabel").textContent=level==="ALL"?"N5 + N4":level;
+ showQuestion();
+}
+function showQuestion(){
+ if(index>=questions.length){finish();return;}
+ waiting=false;const [k]=questions[index];$("kanji").textContent=k;$("counter").textContent=`${index+1} / ${questions.length}`;
+ $("bar").style.width=`${index/questions.length*100}%`;$("answer").value="";$("answer").disabled=false;$("answer").focus();
+ $("feedback").classList.add("hidden");$("continue").classList.add("hidden");$("answer").placeholder="English meaning...";
+}
+function submitAnswer(){
+ if(waiting||index>=questions.length)return;
+ const [k,[reading,meanings,nepali]]=questions[index];const ans=$("answer").value.trim().toLowerCase();
+ if(!ans)return;
+ if(["end","exit"].includes(ans)){finish();return;}
+ if(ans==="next"){skipped++;showFeedback("छोडियो।",reading,meanings,nepali,false);return;}
+ if(meanings.includes(ans)){right++;showFeedback("सही उत्तर!",reading,meanings,nepali,true);}
+ else{wrong++;showFeedback("गलत उत्तर।",reading,meanings,nepali,false);}
+}
+function showFeedback(label,reading,meanings,nepali,ok){
+ waiting=true;$("answer").disabled=true;$("feedback").className="feedback "+(ok?"correct":"wrong");
+ $("feedback").innerHTML=`<b>${label}</b><br>Hiragana: ${reading}<br>English: ${meanings.join(", ")}<br>नेपाली अर्थ: ${nepali}`;
+ $("continue").classList.remove("hidden");$("continue").focus();
+}
+function next(){index++;showQuestion();}
+function finish(){
+ $("quiz").classList.add("hidden");$("result").classList.remove("hidden");
+ const attempted=right+wrong,pct=attempted?right/attempted*100:0,secs=Math.floor((Date.now()-started)/1000);
+ $("greeting").textContent=`${name} · ${level==="ALL"?"N5 + N4":level} परीक्षा`;
+ $("total").textContent=questions.length;$("right").textContent=right;$("wrong").textContent=wrong;$("skipped").textContent=skipped+Math.max(0,questions.length-right-wrong-skipped-(index<questions.length?questions.length-index:0));
+ $("percent").textContent=pct.toFixed(1)+"%";$("duration").textContent=`${Math.floor(secs/60)}m ${secs%60}s`;
+ $("grade").textContent=pct>=90?"Excellent!":pct>=75?"Very Good!":pct>=50?"Good! Keep Practicing!":"Keep Practicing!";
+}
+$("start").addEventListener("click",start);$("skip").addEventListener("click",()=>{if(!waiting){skipped++;next();}});$("end").addEventListener("click",finish);$("continue").addEventListener("click",next);$("again").addEventListener("click",()=>{$("result").classList.add("hidden");$("home").classList.remove("hidden");});
+$("answer").addEventListener("keydown",e=>{if(e.key==="Enter"){if(waiting)next();else submitAnswer();}});
+</script>
+</body></html>
