@@ -15,11 +15,26 @@ h2{font-size:19px;margin:0 0 14px}.muted{color:var(--muted);font-size:14px}
 .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
 button{border:0;border-radius:12px;padding:13px 15px;font-size:16px;font-weight:650;cursor:pointer}
 .choice{background:#eaf1ff;color:#17417c;border:1px solid #cbdcff}.choice.active{background:var(--navy);color:white}
-.primary{background:var(--blue);color:white;width:100%;margin-top:10px}.secondary{background:#edf1f7;color:#24334b}
+.primary{background:var(--blue);color:white;width:100%;margin-top:12px}.secondary{background:#edf1f7;color:#24334b}
 input{width:100%;padding:14px;border:1px solid #cbd5e1;border-radius:11px;font-size:17px;margin:8px 0}
 .hidden{display:none!important}.topline{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:14px}
-.progress{height:8px;background:#e8edf5;border-radius:20px;overflow:hidden;margin:12px 0 22px}.bar{height:100%;background:#2563eb;width:0}
-.kanji{font-size:82px;text-align:center;font-weight:700;margin:18px 0 8px}.question{text-align:center;color:var(--muted);margin-bottom:12px}
+.progress{height:8px;background:#e8edf5;border-radius:20px;overflow:hidden;margin:12px 0 22px}.bar{height:100%;background:#2563eb;width:0;transition:width .25s ease}
+.kanji{font-size:82px;text-align:center;font-weight:700;margin:14px 0 8px}.question{text-align:center;color:var(--muted);margin-bottom:16px}
+.mcq-list{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0}
+.mcq-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#f8faff;color:var(--ink);border:1.5px solid #cbd5e1;padding:13px 15px;border-radius:12px;transition:all .15s ease;line-height:1.45}
+.mcq-btn:hover:not(:disabled){border-color:var(--blue);background:#eef4ff}
+.mcq-btn:disabled{cursor:default}
+.radio-dot{width:20px;height:20px;min-width:20px;border-radius:50%;border:2px solid #94a3b8;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:transparent}
+.opt-nepali{color:var(--muted);font-weight:500}
+.mcq-btn.selected-right{background:#e8f7ee;border-color:var(--green);color:#11643a}
+.mcq-btn.selected-right .opt-nepali{color:#11643a}
+.mcq-btn.selected-right .radio-dot{border-color:var(--green);background:var(--green);color:#fff}
+.mcq-btn.selected-wrong{background:#fff0ed;border-color:var(--red);color:#9b2c22}
+.mcq-btn.selected-wrong .opt-nepali{color:#9b2c22}
+.mcq-btn.selected-wrong .radio-dot{border-color:var(--red);background:var(--red);color:#fff}
+.mcq-btn.reveal-right{background:#e8f7ee;border-color:var(--green);color:#11643a}
+.mcq-btn.reveal-right .opt-nepali{color:#11643a}
+.mcq-btn.reveal-right .radio-dot{border-color:var(--green);color:var(--green)}
 .feedback{border-radius:12px;padding:13px;margin-top:14px;line-height:1.7}.correct{background:#e8f7ee;color:#11643a}.wrong{background:#fff0ed;color:#9b2c22}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}.stat{background:#f2f6fc;border-radius:12px;padding:13px;text-align:center}.stat b{display:block;font-size:23px}
@@ -28,11 +43,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
 </style>
 </head>
 <body>
-<header><h1>JLPT Kanji Quiz</h1><p>Created by KB Shahi Thakuri · N5 / N4 Practice</p></header>
+<header><h1>JLPT Kanji Quiz</h1><p>Created by KB Shahi Thakuri · N5 / N4 MCQ Practice</p></header>
 <main>
 <section id="home" class="panel">
 <h2>परीक्षा छान्नुहोस्</h2>
-<p class="muted">कान्जी हेरेर त्यसको English meaning लेख्नुहोस्। यो अभ्यासका लागि तयार गरिएको सूची हो; JLPT को आधिकारिक पूर्ण सूची होइन।</p>
+<p class="muted">कान्जी हेरेर तलका ४ वटा विकल्पमध्ये सही अर्थ (English र नेपाली) मा क्लिक/टिक लगाउनुहोस्। यो अभ्यासका लागि तयार गरिएको सूची हो; JLPT को आधिकारिक पूर्ण सूची होइन।</p>
 <div class="choices">
 <button class="choice active" data-level="N5">N5</button>
 <button class="choice" data-level="N4">N4</button>
@@ -41,21 +56,21 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
 <label for="student">तपाईंको नाम</label>
 <input id="student" placeholder="नाम लेख्नुहोस्" maxlength="40">
 <button class="primary" id="start">परीक्षा सुरु गर्नुहोस्</button>
-<p class="muted">उत्तर लेखेपछि Enter थिच्न सक्नुहुन्छ। next = प्रश्न छोड्ने, end = परीक्षा समाप्त गर्ने।</p>
+<p class="muted">विकल्पमा क्लिक गरेपछि तुरुन्तै नतिजा देखिन्छ; त्यसपछि "अर्को प्रश्न" थिचेर अगाडि बढ्नुहोस्।</p>
 </section>
 
 <section id="quiz" class="panel hidden">
 <div class="topline"><span id="levelLabel">N5</span><span id="counter">1 / 1</span></div>
 <div class="progress"><div class="bar" id="bar"></div></div>
 <div class="kanji" id="kanji">一</div>
-<div class="question">यस कान्जीको English meaning लेख्नुहोस्</div>
-<input id="answer" autocomplete="off" placeholder="English meaning..." aria-label="English meaning">
+<div class="question">यस कान्जीको सही अर्थ (English / नेपाली) छान्नुहोस्</div>
+<div class="mcq-list" id="mcqList"></div>
 <div class="actions">
-<button class="secondary" id="skip">Skip / next</button>
+<button class="secondary" id="skip">Skip / Next</button>
 <button class="secondary" id="end">End exam</button>
 </div>
 <div id="feedback" class="feedback hidden"></div>
-<button class="primary hidden" id="continue">अर्को प्रश्न</button>
+<button class="primary hidden" id="continue">अर्को प्रश्न →</button>
 </section>
 
 <section id="result" class="panel hidden">
@@ -105,6 +120,8 @@ const N4 = {
 "同":["おなじ",["same","equal"],"समान / एउटै"],"事":["こと",["thing","matter"],"कुरा / घटना"],"自":["じ",["self"],"आफैँ"],"発":["はつ",["departure","start"],"प्रस्थान / सुरु"],"者":["もの",["person"],"व्यक्ति"],"地":["ち",["ground","place"],"जमिन / स्थान"],"業":["ぎょう",["business","work"],"व्यवसाय / काम"],"方":["かた",["person","way"],"व्यक्ति / तरिका"],"場":["ば",["place"],"ठाउँ"],"員":["いん",["member","employee"],"सदस्य / कर्मचारी"],"問":["もん",["question"],"प्रश्न"],"代":["だい",["generation","substitute"],"पुस्ता / सट्टा"],"明":["あかるい",["bright","clear"],"उज्यालो"],"動":["うごく",["move"],"चल्नु"],"京":["きょう",["capital"],"राजधानी"],"通":["とおる",["pass","go through"],"पार हुनु"],"言":["いう",["say","speak"],"भन्नु"],"理":["り",["reason","logic"],"कारण / तर्क"],"体":["からだ",["body"],"शरीर"],"主":["ぬし",["owner","main"],"मालिक / मुख्य"],"題":["だい",["topic","subject"],"विषय"],"意":["い",["meaning","thought"],"अर्थ / विचार"],"不":["ふ",["not","un"],"नकारात्मक"],"作":["つくる",["make","create"],"बनाउनु"],"用":["よう",["use","purpose"],"प्रयोग / उद्देश्य"],"度":["ど",["degree","time"],"डिग्री / पटक"],"強":["つよい",["strong"],"बलियो"],"公":["こう",["public"],"सार्वजनिक"],"持":["もつ",["hold","have"],"समात्नु / राख्नु"],"野":["の",["field","plain"],"मैदान"],"以":["い",["since","from"],"देखि"],"思":["おもう",["think"],"सोच्नु"],"家":["いえ",["house","home"],"घर"],"世":["よ",["world","generation"],"संसार / पुस्ता"],"正":["ただしい",["correct","right"],"सही"],"院":["いん",["institution"],"संस्था"],"心":["こころ",["heart","mind"],"मन"],"界":["かい",["world","boundary"],"संसार / सीमा"],"教":["おしえる",["teach"],"सिकाउनु"],"文":["ぶん",["sentence","writing"],"वाक्य / लेख"],"元":["もと",["origin","original"],"मूल"],"重":["おもい",["heavy"],"भारी"],"考":["かんがえる",["think","consider"],"विचार गर्नु"],"画":["が",["picture","drawing"],"चित्र"],"海":["うみ",["sea","ocean"],"समुद्र"],"売":["うる",["sell"],"बेच्नु"],"知":["しる",["know"],"जान्नु"],"集":["あつまる",["gather","collect"],"जम्मा हुनु"],"別":["べつ",["different","separate"],"अलग"],"物":["もの",["thing","object"],"वस्तु"],"使":["つかう",["use"],"प्रयोग गर्नु"],"品":["しな",["goods","article"],"सामान"],"計":["はかる",["measure"],"नाप्नु"],"死":["しぬ",["die"],"मर्नु"],"特":["とく",["special"],"विशेष"],"始":["はじめる",["begin","start"],"सुरु गर्नु"],"朝":["あさ",["morning"],"बिहान"],"運":["はこぶ",["carry","transport"],"बोक्नु / ओसार्नु"],"終":["おわる",["finish","end"],"समाप्त हुनु"],"台":["だい",["stand","counter"],"स्ट्यान्ड / गन्ने एकाइ"],"広":["ひろい",["wide","spacious"],"फराकिलो"],"住":["すむ",["live","reside"],"बस्नु"],"無":["ない",["nothing","without"],"नभएको"],"真":["ま",["true","real"],"साँचो"],"有":["ある",["exist","have"],"हुनु"],"町":["まち",["town"],"सहर / बजार"],"料":["りょう",["fee","material"],"शुल्क / सामग्री"],"工":["こう",["construction","craft"],"निर्माण / सीप"],"建":["たてる",["build"],"निर्माण गर्नु"],"急":["いそぐ",["hurry"],"हतार गर्नु"],"止":["とまる",["stop"],"रोकिनु"],"送":["おくる",["send"],"पठाउनु"],"切":["きる",["cut"],"काट्नु"],"転":["ころぶ",["fall","turn"],"लड्नु / घुम्नु"],"研":["けん",["research","polish"],"अनुसन्धान"],"究":["きゅう",["research","study"],"अनुसन्धान"],"楽":["たのしい",["fun","enjoyable"],"रमाइलो"],"起":["おきる",["wake up","get up"],"उठ्नु"],"着":["きる",["wear","arrive"],"लगाउनु / आइपुग्नु"],"病":["びょう",["illness","disease"],"रोग"],"質":["しつ",["quality","nature"],"गुणस्तर"],"待":["まつ",["wait"],"पर्खनु"],"試":["ためす",["try","test"],"परीक्षण गर्नु"],"族":["ぞく",["family","tribe"],"परिवार / समूह"]
 };
 
+const ALL_ENTRIES = Object.entries({ ...N5, ...N4 });
+
 let level = "N5", questions = [], index = 0, right = 0, wrong = 0, skipped = 0, started = 0, name = "Learner", waiting = false;
 const $ = id => document.getElementById(id);
 
@@ -115,11 +132,32 @@ document.querySelectorAll(".choice").forEach(b => b.addEventListener("click", ()
 }));
 
 function shuffle(a) {
-  for (let i = a.length - 1; i > 0; i--) {
+  const arr = [...a];
+  for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
+    [arr[i], arr[j]] = [arr[j], arr[i]];
   }
-  return a;
+  return arr;
+}
+
+function formatEnglish(meanings) {
+  return meanings.map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(", ");
+}
+
+function buildOptions(currentKanji, currentMeanings, currentNepali) {
+  const correctEng = formatEnglish(currentMeanings);
+  const wrongPool = shuffle(
+    ALL_ENTRIES.filter(([k, [, m]]) => k !== currentKanji && formatEnglish(m) !== correctEng)
+  ).slice(0, 3).map(([, [, m, nep]]) => ({
+    eng: formatEnglish(m),
+    nep: nep,
+    isCorrect: false
+  }));
+
+  return shuffle([
+    { eng: correctEng, nep: currentNepali, isCorrect: true },
+    ...wrongPool
+  ]);
 }
 
 function start() {
@@ -139,34 +177,59 @@ function start() {
 function showQuestion() {
   if (index >= questions.length) { finish(); return; }
   waiting = false;
-  const [k] = questions[index];
+  const [k, [reading, meanings, nepali]] = questions[index];
+  const options = buildOptions(k, meanings, nepali);
+
   $("kanji").textContent = k;
   $("counter").textContent = `${index + 1} / ${questions.length}`;
   $("bar").style.width = `${(index / questions.length) * 100}%`;
-  $("answer").value = "";
-  $("answer").disabled = false;
-  $("answer").focus();
   $("feedback").classList.add("hidden");
   $("continue").classList.add("hidden");
-  $("answer").placeholder = "English meaning...";
+  $("skip").disabled = false;
+
+  const list = $("mcqList");
+  list.innerHTML = "";
+  const letters = ["1", "2", "3", "4"];
+
+  options.forEach((opt, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "mcq-btn";
+    btn.dataset.index = idx;
+    btn.dataset.correct = opt.isCorrect ? "1" : "0";
+    btn.innerHTML = `<span class="radio-dot">✓</span><span><b>${letters[idx]}.</b> ${opt.eng} <span class="opt-nepali">(${opt.nep})</span></span>`;
+    btn.addEventListener("click", () => selectOption(btn, opt, reading, meanings, nepali));
+    list.appendChild(btn);
+  });
 }
 
-function submitAnswer() {
+function selectOption(clickedBtn, opt, reading, meanings, nepali) {
   if (waiting || index >= questions.length) return;
-  const [, [reading, meanings, nepali]] = questions[index];
-  const ans = $("answer").value.trim().toLowerCase();
-  if (!ans) return;
-  if (["end", "exit"].includes(ans)) { finish(); return; }
-  if (ans === "next") { skipped++; showFeedback("छोडियो।", reading, meanings, nepali, false); return; }
-  if (meanings.includes(ans)) { right++; showFeedback("सही उत्तर!", reading, meanings, nepali, true); }
-  else { wrong++; showFeedback("गलत उत्तर।", reading, meanings, nepali, false); }
+  waiting = true;
+  $("skip").disabled = true;
+
+  const allBtns = $("mcqList").querySelectorAll(".mcq-btn");
+  allBtns.forEach(b => { b.disabled = true; });
+
+  if (opt.isCorrect) {
+    right++;
+    clickedBtn.classList.add("selected-right");
+    showFeedback("सही उत्तर!", reading, meanings, nepali, true);
+  } else {
+    wrong++;
+    clickedBtn.classList.add("selected-wrong");
+    allBtns.forEach(b => {
+      if (b.dataset.correct === "1") {
+        b.classList.add("reveal-right");
+      }
+    });
+    showFeedback("गलत उत्तर।", reading, meanings, nepali, false);
+  }
 }
 
 function showFeedback(label, reading, meanings, nepali, ok) {
-  waiting = true;
-  $("answer").disabled = true;
   $("feedback").className = "feedback " + (ok ? "correct" : "wrong");
-  $("feedback").innerHTML = `<b>${label}</b><br>Hiragana: ${reading}<br>English: ${meanings.join(", ")}<br>नेपाली अर्थ: ${nepali}`;
+  $("feedback").innerHTML = `<b>${label}</b><br>Hiragana: ${reading}<br>English: ${formatEnglish(meanings)}<br>नेपाली अर्थ: ${nepali}`;
   $("continue").classList.remove("hidden");
   $("continue").focus();
 }
@@ -219,8 +282,15 @@ $("skip").addEventListener("click", () => { if (!waiting) { skipped++; next(); }
 $("end").addEventListener("click", finish);
 $("continue").addEventListener("click", next);
 $("again").addEventListener("click", () => { $("result").classList.add("hidden"); $("home").classList.remove("hidden"); });
-$("answer").addEventListener("keydown", e => {
-  if (e.key === "Enter") { if (waiting) next(); else submitAnswer(); }
+
+document.addEventListener("keydown", e => {
+  if ($("quiz").classList.contains("hidden")) return;
+  if (!waiting && ["1", "2", "3", "4"].includes(e.key)) {
+    const btn = $("mcqList").querySelector(`.mcq-btn[data-index="${Number(e.key) - 1}"]`);
+    if (btn) btn.click();
+  } else if (waiting && e.key === "Enter") {
+    next();
+  }
 });
 </script>
 </body>
